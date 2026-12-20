@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Bellek yönetimi: FIFO ve LRU sayfa değiştirme simülasyonu."""
+
 import argparse
 
 def simulate(pages, capacity, algorithm):
@@ -41,9 +40,9 @@ def report(pages, capacity, algorithm):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--frames", type=int, default=3, help="Fiziksel cerceve sayisi")
+    parser.add_argument("--frames", type=int, default=3, help="fiziksel cerceve sayisi")
     parser.add_argument("--pages", nargs="+", type=int,
-                        default=[7,0,1,2,0,3,0,4,2,3,0,3], help="Sayfa referans dizisi")
+                        default=[7,0,1,2,0,3,0,4,2,3,0,3], help="sayfa referans dizisi")
     args = parser.parse_args()
     if not 1 <= args.frames <= 10 or any(p < 0 or p > 999 for p in args.pages):
         parser.error("Cerceve sayisi 1-10, sayfa numarasi 0-999 olmali.")
