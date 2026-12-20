@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Bellek yönetimi: FIFO ve LRU sayfa değiştirme simülasyonu."""
+import argparse
+
+def simulate(pages, capacity, algorithm):
+    if capacity < 1 or capacity > 10:
+        raise ValueError("Çerçeve sayısı 1-10 arasında olmalı.")
+    if algorithm not in ("FIFO", "LRU"):
+        raise ValueError("Algoritma FIFO veya LRU olmalı.")
+    frames = [None] * capacity
+    order = []
+    steps = []
+    for page in pages:
+        hit = page in frames
+        removed = None
+        if hit:
+            if algorithm == "LRU":
+                order.remove(page)
+                order.append(page)
+        else:
+            if None in frames:
+                slot = frames.index(None)
+            else:
+                removed = order.pop(0)
+                slot = frames.index(removed)
+            frames[slot] = page
+            order.append(page)
+        steps.append((page, frames.copy(), hit, removed))
+    return steps
+
+def report(pages, capacity, algorithm):
+    steps = simulate(pages, capacity, algorithm)
+    faults = sum(not step[2] for step in steps)
+    hits = len(steps) - faults
+    lines = [f"{algorithm}  |  Isabet: {hits}  |  Sayfa hatasi: {faults}",
+             "Adim  Sayfa  " + " ".join(f"C{i+1:>2}" for i in range(capacity)) + "   Durum"]
+    for i, (page, frames, hit, removed) in enumerate(steps, 1):
+        values = " ".join(f"{'-' if p is None else p:>3}" for p in frames)
+        lines.append(f"{i:>4}  {page:>5}  {values}   {'ISABET' if hit else 'HATA'}")
+    return lines
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--frames", type=int, default=3, help="Fiziksel cerceve sayisi")
+    parser.add_argument("--pages", nargs="+", type=int,
+                        default=[7,0,1,2,0,3,0,4,2,3,0,3], help="Sayfa referans dizisi")
+    args = parser.parse_args()
+    if not 1 <= args.frames <= 10 or any(p < 0 or p > 999 for p in args.pages):
+        parser.error("Cerceve sayisi 1-10, sayfa numarasi 0-999 olmali.")
+    print("BELLEK YONETIMI SIMULASYONU")
+    print(f"Cerceve: {args.frames}  |  Referans: {' '.join(map(str,args.pages))}")
+    print()
+    a = report(args.pages, args.frames, "FIFO")
+    b = report(args.pages, args.frames, "LRU")
+    width = max(map(len, a)) + 4
+    for left, right in zip(a, b):
+        print(f"{left:<{width}}{right}")
+if __name__ == "__main__":
+    main()
