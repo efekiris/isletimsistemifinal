@@ -1,4 +1,3 @@
-
 import argparse
 
 def simulate(pages, capacity, algorithm):
